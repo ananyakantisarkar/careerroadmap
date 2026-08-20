@@ -1,0 +1,1412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ORQILO — Career Operating System</title>
+<style>
+@import url('https://cdn.jsdelivr.net/npm/fontsource-inter@5.0.0/index.css');
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #FAFAF8;
+  --card-light: #F1F5EE;
+  --card-white: #FFFFFF;
+  --text-primary: #1A1A1A;
+  --text-secondary: #555555;
+  --text-muted: #888888;
+  --accent-lime: #B8E06E;
+  --accent-lime-light: #E8F5D8;
+  --dark-green: #2D5A3D;
+  --dark-pill: #2A2A2A;
+  --border: #E8E8E8;
+  --border-light: #F0F0F0;
+  --shadow-sm: 0 1px 4px rgba(0,0,0,0.04);
+  --shadow-md: 0 4px 20px rgba(0,0,0,0.06);
+  --shadow-lg: 0 8px 40px rgba(0,0,0,0.1);
+  --radius-sm: 8px;
+  --radius-md: 16px;
+  --radius-lg: 20px;
+  --transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}
+
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  background: var(--bg);
+  color: var(--text-primary);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+.app-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 48px 40px 100px;
+  position: relative;
+}
+
+.page-header { margin-bottom: 40px; }
+
+.page-label {
+  display: inline-block;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--dark-green);
+  background: var(--accent-lime-light);
+  padding: 8px 20px;
+  border-radius: 30px;
+  margin-bottom: 24px;
+}
+
+.page-title {
+  font-size: 44px;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -1px;
+  color: var(--text-primary);
+  max-width: 620px;
+  margin-bottom: 28px;
+}
+
+.date-cards {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 28px;
+  align-items: flex-end;
+}
+
+.date-card {
+  padding: 10px 18px;
+  background: var(--border-light);
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+.date-card.active {
+  background: var(--accent-lime);
+  color: var(--text-primary);
+  font-weight: 600;
+  padding: 20px 18px;
+}
+
+.page-intro {
+  font-size: 15px;
+  color: var(--text-secondary);
+  max-width: 500px;
+  line-height: 1.7;
+  margin-bottom: 48px;
+}
+
+.top-controls {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 36px;
+  flex-wrap: wrap;
+}
+
+.target-role-selector {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--card-white);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 10px 18px;
+  cursor: pointer;
+  transition: var(--transition);
+  font-family: inherit;
+}
+
+.target-role-selector:hover { border-color: var(--accent-lime); box-shadow: var(--shadow-sm); }
+
+.target-role-label { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.8px; color: var(--text-muted); }
+.target-role-value { font-size: 14px; font-weight: 600; color: var(--dark-green); }
+.target-role-arrow { color: var(--text-muted); font-size: 12px; }
+
+.readiness-widget {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--card-white);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 10px 16px;
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.readiness-widget:hover { box-shadow: var(--shadow-md); border-color: var(--accent-lime); }
+
+.readiness-circle { width: 40px; height: 40px; position: relative; }
+.readiness-circle svg { transform: rotate(-90deg); width: 40px; height: 40px; }
+.readiness-circle circle { fill: none; stroke-width: 3; }
+.readiness-circle .bg { stroke: var(--border-light); }
+.readiness-circle .fg { stroke: var(--dark-green); stroke-linecap: round; transition: stroke-dashoffset 0.8s ease; }
+
+.readiness-score-num {
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--dark-green);
+}
+
+.readiness-info { display: flex; flex-direction: column; }
+.readiness-title { font-size: 9px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.8px; color: var(--text-muted); }
+.readiness-value { font-size: 16px; font-weight: 700; color: var(--text-primary); }
+
+.next-action-bar {
+  background: var(--dark-pill);
+  color: #fff;
+  border-radius: var(--radius-md);
+  padding: 16px 22px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 36px;
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.next-action-bar:hover { box-shadow: var(--shadow-md); }
+.next-action-badge { font-size: 9px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; color: var(--accent-lime); white-space: nowrap; }
+.next-action-text { font-size: 14px; font-weight: 600; flex: 1; }
+.next-action-meta { display: flex; gap: 12px; align-items: center; }
+.next-action-meta span { font-size: 11px; color: rgba(255,255,255,0.6); }
+
+.next-action-btn {
+  background: var(--accent-lime);
+  color: var(--text-primary);
+  border: none;
+  padding: 7px 16px;
+  border-radius: var(--radius-sm);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: var(--transition);
+  white-space: nowrap;
+  font-family: inherit;
+}
+
+.next-action-btn:hover { background: #fff; }
+
+.weekly-brief {
+  background: var(--card-light);
+  border-radius: var(--radius-lg);
+  padding: 22px 26px;
+  margin-bottom: 36px;
+}
+
+.weekly-brief-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+.weekly-brief-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--dark-green); }
+.weekly-brief-focus { font-size: 13px; color: var(--text-secondary); }
+.weekly-brief-focus strong { color: var(--text-primary); }
+
+.weekly-priorities { display: flex; flex-direction: column; gap: 8px; }
+
+.weekly-priority {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  background: var(--card-white);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: var(--transition);
+  border: 1px solid transparent;
+}
+
+.weekly-priority:hover { border-color: var(--border); box-shadow: var(--shadow-sm); }
+
+.priority-num {
+  width: 24px; height: 24px;
+  border-radius: 50%;
+  background: var(--dark-green);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.priority-text { flex: 1; font-size: 13px; font-weight: 500; }
+.priority-time { font-size: 11px; color: var(--text-muted); }
+
+.weekly-brief-footer {
+  display: flex;
+  gap: 20px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(0,0,0,0.06);
+}
+
+.weekly-stat { font-size: 12px; color: var(--text-secondary); }
+.weekly-stat strong { color: var(--text-primary); font-weight: 600; }
+
+.timeline-section { margin-bottom: 40px; }
+
+.timeline-selector {
+  display: flex;
+  gap: 4px;
+  background: var(--border-light);
+  border-radius: var(--radius-md);
+  padding: 4px;
+  overflow-x: auto;
+  width: fit-content;
+}
+
+.timeline-btn {
+  padding: 8px 16px;
+  border: none;
+  background: transparent;
+  border-radius: var(--radius-sm);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: var(--transition);
+  white-space: nowrap;
+  font-family: inherit;
+}
+
+.timeline-btn:hover { color: var(--text-primary); }
+.timeline-btn.active { background: var(--dark-green); color: #fff; font-weight: 600; }
+
+/* ============ ZIG-ZAG ROADMAP WITH SPACING ============ */
+.roadmap-canvas {
+  position: relative;
+  padding: 20px 0;
+}
+
+.roadmap-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  /* generous vertical + horizontal breathing room between stages */
+  gap: 72px 90px;
+  position: relative;
+  z-index: 2;
+  max-width: 1000px;
+  margin: 0 auto;
+}
+
+/* Each stage sits on its own row → stepped zig-zag with space in between */
+.roadmap-stage[data-stage="0"] { grid-column: 1; grid-row: 1; }
+.roadmap-stage[data-stage="1"] { grid-column: 2; grid-row: 2; }
+.roadmap-stage[data-stage="2"] { grid-column: 1; grid-row: 3; }
+.roadmap-stage[data-stage="3"] { grid-column: 2; grid-row: 4; }
+
+.roadmap-stage {
+  display: flex;
+  align-items: flex-start;
+  gap: 18px;
+  padding: 26px 28px;
+  border-radius: var(--radius-lg);
+  cursor: pointer;
+  transition: var(--transition);
+  position: relative;
+  z-index: 2;
+  border: 1.5px solid transparent;
+}
+
+.roadmap-stage:hover {
+  box-shadow: var(--shadow-md);
+  transform: translateY(-2px);
+}
+
+.roadmap-stage.active {
+  border-color: var(--dark-green);
+  box-shadow: var(--shadow-lg);
+}
+
+.roadmap-stage.style-light { background: var(--card-light); }
+.roadmap-stage.style-white { background: var(--card-white); border: 1.5px solid var(--border); }
+.roadmap-stage.style-white:hover { border-color: var(--accent-lime); }
+
+.duration-pill {
+  width: 40px;
+  min-height: 88px;
+  border-radius: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.duration-pill.green { background: var(--dark-green); }
+.duration-pill.dark { background: var(--dark-pill); }
+
+.duration-text {
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+  transform: rotate(180deg);
+  font-size: 11px;
+  font-weight: 600;
+  color: #fff;
+  letter-spacing: 0.5px;
+}
+
+.stage-content { flex: 1; min-width: 0; }
+
+.stage-header-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.stage-icon-circle {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-size: 13px;
+}
+
+.stage-icon-circle.green { background: var(--accent-lime-light); color: var(--dark-green); }
+.stage-icon-circle.dark { background: var(--border-light); color: var(--text-secondary); }
+
+.stage-number-title { display: flex; align-items: baseline; gap: 8px; }
+.stage-number { font-size: 15px; font-weight: 700; color: var(--text-primary); }
+.stage-title { font-size: 18px; font-weight: 700; color: var(--text-primary); }
+
+.stage-description {
+  font-size: 13.5px;
+  color: var(--text-secondary);
+  line-height: 1.65;
+  margin-bottom: 14px;
+}
+
+.stage-meta-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.stage-status-badge {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 4px 12px;
+  border-radius: 20px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.stage-status-badge.completed { background: var(--accent-lime-light); color: var(--dark-green); }
+.stage-status-badge.in-progress { background: #FFF8E0; color: #B8860B; }
+.stage-status-badge.upcoming { background: var(--border-light); color: var(--text-muted); }
+.stage-status-badge.active { background: #DCEEE0; color: var(--dark-green); }
+
+.stage-progress-mini {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.stage-progress-mini-bar {
+  width: 48px;
+  height: 3px;
+  background: var(--border);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.stage-progress-mini-fill {
+  height: 100%;
+  background: var(--dark-green);
+  border-radius: 2px;
+  transition: width 0.6s ease;
+}
+
+/* Connector SVG */
+.connector-svg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.connector-line {
+  stroke: var(--dark-green);
+  stroke-width: 1.5;
+  stroke-dasharray: 6 4;
+  fill: none;
+  opacity: 0.3;
+}
+
+/* Side Panel */
+.side-panel-overlay {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,0.25);
+  z-index: 100;
+  opacity: 0;
+  visibility: hidden;
+  transition: var(--transition);
+  backdrop-filter: blur(2px);
+}
+
+.side-panel-overlay.open { opacity: 1; visibility: visible; }
+
+.side-panel {
+  position: fixed;
+  top: 0; right: 0;
+  width: 520px;
+  max-width: 92vw;
+  height: 100vh;
+  background: var(--card-white);
+  z-index: 101;
+  transform: translateX(100%);
+  transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  overflow-y: auto;
+  box-shadow: -8px 0 40px rgba(0,0,0,0.08);
+}
+
+.side-panel.open { transform: translateX(0); }
+
+.side-panel-header {
+  position: sticky;
+  top: 0;
+  background: var(--card-white);
+  border-bottom: 1px solid var(--border-light);
+  padding: 18px 26px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  z-index: 2;
+}
+
+.side-panel-title { font-size: 17px; font-weight: 700; }
+
+.side-panel-close {
+  width: 32px; height: 32px;
+  border: 1.5px solid var(--border);
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  color: var(--text-secondary);
+  transition: var(--transition);
+}
+
+.side-panel-close:hover { background: var(--border-light); color: var(--text-primary); }
+
+.side-panel-body { padding: 26px; }
+.panel-section { margin-bottom: 26px; }
+
+.panel-section-title {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1.2px;
+  color: var(--text-muted);
+  margin-bottom: 12px;
+}
+
+.panel-text { font-size: 14px; color: var(--text-secondary); line-height: 1.7; }
+
+.profile-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+.profile-item {
+  padding: 11px 13px;
+  background: var(--border-light);
+  border-radius: var(--radius-sm);
+}
+
+.profile-item-label { font-size: 9px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-muted); margin-bottom: 3px; }
+.profile-item-value { font-size: 13px; font-weight: 600; color: var(--text-primary); }
+
+.skill-tags { display: flex; flex-wrap: wrap; gap: 7px; }
+
+.skill-tag {
+  padding: 5px 13px;
+  background: var(--border-light);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.skill-tag:hover { border-color: var(--accent-lime); color: var(--dark-green); }
+.skill-tag.strong { border-color: var(--dark-green); color: var(--dark-green); background: var(--accent-lime-light); }
+.skill-tag.weak { border-color: #F0D060; color: #8B7520; background: #FFFDF0; }
+.skill-tag.missing { border-color: var(--border); color: var(--text-muted); border-style: dashed; }
+
+.gap-list { display: flex; flex-direction: column; gap: 9px; }
+
+.gap-item {
+  padding: 13px 16px;
+  background: var(--border-light);
+  border-radius: var(--radius-sm);
+  border-left: 3px solid var(--border);
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.gap-item:hover { background: var(--card-white); border-color: var(--accent-lime); }
+.gap-item.high { border-left-color: #D4763C; }
+.gap-item.medium { border-left-color: #E6B84D; }
+.gap-item.low { border-left-color: var(--dark-green); }
+
+.gap-item-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; }
+.gap-name { font-size: 13px; font-weight: 600; }
+
+.gap-severity { font-size: 9px; font-weight: 600; padding: 2px 7px; border-radius: 10px; text-transform: uppercase; }
+.gap-severity.high { background: #FDE8D8; color: #B85C2A; }
+.gap-severity.medium { background: #FFF3D6; color: #9B7A1A; }
+.gap-severity.low { background: var(--accent-lime-light); color: var(--dark-green); }
+
+.gap-detail { font-size: 12px; color: var(--text-secondary); line-height: 1.5; }
+
+.task-list { display: flex; flex-direction: column; gap: 7px; }
+
+.task-item {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 11px 14px;
+  background: var(--border-light);
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  transition: var(--transition);
+  cursor: pointer;
+}
+
+.task-item:hover { border-color: var(--border); background: var(--card-white); }
+.task-item.completed { opacity: 0.55; }
+.task-item.completed .task-text { text-decoration: line-through; }
+.task-item.blocked { opacity: 0.45; }
+
+.task-checkbox {
+  width: 19px; height: 19px;
+  border: 2px solid var(--border);
+  border-radius: 5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: var(--transition);
+  background: var(--card-white);
+}
+
+.task-checkbox:hover { border-color: var(--dark-green); }
+.task-checkbox.checked { background: var(--dark-green); border-color: var(--dark-green); }
+.task-checkbox.checked::after { content: '✓'; color: #fff; font-size: 10px; font-weight: 700; }
+
+.task-text { flex: 1; font-size: 13px; font-weight: 500; }
+.task-meta { display: flex; gap: 8px; align-items: center; }
+
+.task-priority { font-size: 9px; font-weight: 600; padding: 2px 7px; border-radius: 10px; }
+.task-priority.high { background: #FDE8D8; color: #B85C2A; }
+.task-priority.medium { background: #FFF3D6; color: #9B7A1A; }
+.task-priority.low { background: var(--accent-lime-light); color: var(--dark-green); }
+
+.task-time { font-size: 11px; color: var(--text-muted); }
+
+.ai-explanation {
+  background: var(--card-light);
+  border: 1px solid var(--accent-lime-light);
+  border-radius: var(--radius-md);
+  padding: 16px 20px;
+  margin-top: 12px;
+}
+
+.ai-explanation-header {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 7px;
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--dark-green);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.ai-explanation-text { font-size: 13px; color: var(--text-secondary); line-height: 1.7; }
+
+.ask-orqilo-btn {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 11px 18px;
+  background: var(--dark-pill);
+  color: #fff;
+  border: none;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: var(--transition);
+  font-family: inherit;
+  width: 100%;
+  justify-content: center;
+  margin-top: 12px;
+}
+
+.ask-orqilo-btn:hover { background: #444; }
+
+.evidence-list { display: flex; flex-direction: column; gap: 5px; }
+.evidence-item { display: flex; align-items: center; gap: 9px; padding: 9px 13px; background: var(--border-light); border-radius: var(--radius-sm); font-size: 13px; }
+.evidence-check { color: var(--dark-green); font-weight: 700; }
+.evidence-strength { margin-top: 9px; font-size: 11px; font-weight: 600; color: var(--dark-green); }
+
+.activity-feed { display: flex; flex-direction: column; gap: 12px; }
+.activity-item { display: flex; gap: 11px; align-items: flex-start; }
+.activity-date { font-size: 11px; font-weight: 600; color: var(--text-muted); min-width: 65px; padding-top: 2px; }
+.activity-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent-lime); margin-top: 6px; flex-shrink: 0; }
+.activity-dot.completed { background: var(--dark-green); }
+.activity-text { font-size: 13px; color: var(--text-secondary); }
+
+.milestone-list { display: flex; flex-direction: column; gap: 9px; }
+.milestone-item { display: flex; align-items: center; gap: 11px; font-size: 13px; color: var(--text-secondary); }
+
+.milestone-icon {
+  width: 20px; height: 20px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  flex-shrink: 0;
+}
+
+.milestone-icon.done { background: var(--dark-green); color: #fff; }
+.milestone-icon.pending { background: var(--border-light); color: var(--text-muted); border: 1px solid var(--border); }
+
+.empty-state {
+  text-align: center;
+  padding: 36px 24px;
+  background: var(--border-light);
+  border-radius: var(--radius-lg);
+  border: 1.5px dashed var(--border);
+}
+
+.empty-state-icon { font-size: 26px; margin-bottom: 12px; opacity: 0.5; }
+.empty-state-title { font-size: 14px; font-weight: 600; margin-bottom: 5px; }
+.empty-state-text { font-size: 12px; color: var(--text-secondary); margin-bottom: 16px; }
+
+.empty-state-btn {
+  padding: 8px 20px;
+  background: var(--dark-green);
+  color: #fff;
+  border: none;
+  border-radius: var(--radius-sm);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: var(--transition);
+  font-family: inherit;
+}
+
+.empty-state-btn:hover { background: var(--dark-pill); }
+
+.skill-matrix { display: flex; flex-direction: column; gap: 9px; }
+
+.skill-matrix-row {
+  display: grid;
+  grid-template-columns: 110px 1fr 80px 65px;
+  gap: 12px;
+  align-items: center;
+  padding: 9px 13px;
+  background: var(--border-light);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.skill-matrix-row:hover { background: var(--card-white); border: 1px solid var(--border); }
+.skill-matrix-name { font-size: 13px; font-weight: 600; }
+
+.skill-matrix-bar { height: 6px; background: var(--border); border-radius: 3px; overflow: hidden; }
+.skill-matrix-bar-fill { height: 100%; border-radius: 3px; transition: width 0.6s ease; }
+.skill-matrix-bar-fill.achieved { background: var(--dark-green); }
+.skill-matrix-bar-fill.progress { background: var(--accent-lime); }
+.skill-matrix-bar-fill.beginner { background: #E6B84D; }
+
+.skill-matrix-level { font-size: 11px; color: var(--text-muted); }
+.skill-matrix-priority { font-size: 9px; font-weight: 600; padding: 2px 7px; border-radius: 10px; text-align: center; }
+
+.readiness-breakdown { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+
+.readiness-item {
+  padding: 11px 13px;
+  background: var(--border-light);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: var(--transition);
+  border: 1px solid transparent;
+}
+
+.readiness-item:hover { border-color: var(--border); background: var(--card-white); }
+.readiness-item-label { font-size: 10px; color: var(--text-muted); margin-bottom: 2px; }
+.readiness-item-score { font-size: 17px; font-weight: 700; color: var(--text-primary); }
+
+.readiness-item-bar { height: 3px; background: var(--border); border-radius: 2px; margin-top: 5px; overflow: hidden; }
+.readiness-item-bar-fill { height: 100%; background: var(--dark-green); border-radius: 2px; transition: width 0.6s ease; }
+
+.modal-overlay {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,0.35);
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  visibility: hidden;
+  transition: var(--transition);
+  backdrop-filter: blur(3px);
+}
+
+.modal-overlay.open { opacity: 1; visibility: visible; }
+
+.modal {
+  background: var(--card-white);
+  border-radius: var(--radius-lg);
+  padding: 28px;
+  max-width: 440px;
+  width: 90%;
+  box-shadow: var(--shadow-lg);
+  transform: scale(0.95);
+  transition: transform 0.3s ease;
+}
+
+.modal-overlay.open .modal { transform: scale(1); }
+
+.modal-title { font-size: 17px; font-weight: 700; margin-bottom: 5px; }
+.modal-text { font-size: 13px; color: var(--text-secondary); margin-bottom: 20px; line-height: 1.6; }
+
+.modal-input {
+  width: 100%;
+  padding: 11px 15px;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+  font-family: inherit;
+  margin-bottom: 12px;
+  outline: none;
+  transition: var(--transition);
+}
+
+.modal-input:focus { border-color: var(--dark-green); }
+
+.modal-actions { display: flex; gap: 9px; justify-content: flex-end; }
+
+.modal-btn {
+  padding: 8px 20px;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: var(--transition);
+  font-family: inherit;
+  border: 1.5px solid var(--border);
+  background: var(--card-white);
+  color: var(--text-primary);
+}
+
+.modal-btn:hover { background: var(--border-light); }
+.modal-btn.primary { background: var(--dark-green); color: #fff; border-color: var(--dark-green); }
+.modal-btn.primary:hover { background: var(--dark-pill); }
+
+.toast {
+  position: fixed;
+  bottom: 26px;
+  left: 50%;
+  transform: translateX(-50%) translateY(100px);
+  background: var(--dark-pill);
+  color: #fff;
+  padding: 11px 22px;
+  border-radius: var(--radius-md);
+  font-size: 13px;
+  font-weight: 500;
+  z-index: 300;
+  opacity: 0;
+  transition: all 0.4s ease;
+  box-shadow: var(--shadow-lg);
+}
+
+.toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+
+button:focus-visible, [tabindex]:focus-visible { outline: 2px solid var(--dark-green); outline-offset: 2px; }
+
+@media (max-width: 900px) {
+  .app-container { padding: 28px 20px 60px; }
+  .page-title { font-size: 32px; }
+  .roadmap-grid { grid-template-columns: 1fr; gap: 48px; max-width: 100%; }
+  .roadmap-stage[data-stage="0"],
+  .roadmap-stage[data-stage="1"],
+  .roadmap-stage[data-stage="2"],
+  .roadmap-stage[data-stage="3"] { grid-column: 1; grid-row: auto; }
+  .side-panel { width: 100%; max-width: 100%; }
+  .top-controls { flex-direction: column; align-items: flex-start; }
+  .next-action-bar { flex-direction: column; align-items: flex-start; gap: 9px; }
+  .profile-grid { grid-template-columns: 1fr; }
+  .readiness-breakdown { grid-template-columns: 1fr; }
+  .skill-matrix-row { grid-template-columns: 90px 1fr 70px; }
+  .skill-matrix-priority { display: none; }
+}
+
+@media (max-width: 640px) {
+  .app-container { padding: 18px 14px 40px; }
+  .page-title { font-size: 26px; }
+  .roadmap-stage { padding: 18px 16px; gap: 14px; }
+  .side-panel-body { padding: 18px; }
+  .weekly-brief { padding: 16px; }
+  .timeline-selector { gap: 2px; }
+  .timeline-btn { padding: 6px 11px; font-size: 11px; }
+  .duration-pill { width: 34px; min-height: 72px; }
+  .duration-text { font-size: 9px; }
+  .stage-title { font-size: 16px; }
+}
+</style>
+</head>
+<body>
+
+<div class="app-container">
+  <header class="page-header">
+    <div class="page-label">Process Details</div>
+    <h1 class="page-title">Building a Seamless Career Experience</h1>
+    <div class="date-cards">
+      <div class="date-card">Jul 2025</div>
+      <div class="date-card active">Aug 2025</div>
+    </div>
+    <p class="page-intro">Beyond just career planning, we crafted an intelligent system that guides you at every step — from personalized skill mapping to clean visuals that make career growth simple and rewarding.</p>
+  </header>
+
+  <div class="top-controls">
+    <div class="target-role-selector" id="targetRoleSelector" role="button" tabindex="0" aria-label="Change target role">
+      <div>
+        <div class="target-role-label">Target Role</div>
+        <div class="target-role-value" id="targetRoleValue">Business Analyst</div>
+      </div>
+      <span class="target-role-arrow">▾</span>
+    </div>
+    <div class="readiness-widget" id="readinessWidget" role="button" tabindex="0" aria-label="View career readiness details">
+      <div class="readiness-circle">
+        <svg viewBox="0 0 40 40">
+          <circle class="bg" cx="20" cy="20" r="16"/>
+          <circle class="fg" cx="20" cy="20" r="16" stroke-dasharray="100.5" stroke-dashoffset="32.2" id="readinessArc"/>
+        </svg>
+        <div class="readiness-score-num" id="readinessScoreDisplay">68</div>
+      </div>
+      <div class="readiness-info">
+        <div class="readiness-title">Career Readiness</div>
+        <div class="readiness-value">68 / 100</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="next-action-bar" id="nextAction" role="button" tabindex="0" aria-label="View next best action">
+    <div class="next-action-badge">Next Best Action</div>
+    <div class="next-action-text" id="nextActionText">Finish your SQL portfolio project</div>
+    <div class="next-action-meta">
+      <span id="nextActionTime">2h 40m</span>
+      <span id="nextActionImpact">Impact: High</span>
+    </div>
+    <button class="next-action-btn" id="nextActionBtn">Start Task</button>
+  </div>
+
+  <div class="weekly-brief">
+    <div class="weekly-brief-header">
+      <div class="weekly-brief-title">This Week</div>
+      <div class="weekly-brief-focus">Focus: <strong>Build analytics evidence</strong></div>
+    </div>
+    <div class="weekly-priorities" id="weeklyPriorities">
+      <div class="weekly-priority" data-task="0">
+        <div class="priority-num">1</div>
+        <div class="priority-text">Complete SQL analytics project</div>
+        <div class="priority-time">3h</div>
+      </div>
+      <div class="weekly-priority" data-task="1">
+        <div class="priority-num">2</div>
+        <div class="priority-text">Rewrite 3 resume achievements with measurable outcomes</div>
+        <div class="priority-time">1h 30m</div>
+      </div>
+      <div class="weekly-priority" data-task="2">
+        <div class="priority-num">3</div>
+        <div class="priority-text">Apply to 5 suitable positions</div>
+        <div class="priority-time">2h</div>
+      </div>
+    </div>
+    <div class="weekly-brief-footer">
+      <div class="weekly-stat">Estimated effort: <strong>7h 30m</strong></div>
+      <div class="weekly-stat">Expected outcome: <strong>+8 readiness points</strong></div>
+    </div>
+  </div>
+
+  <div class="timeline-section">
+    <div class="timeline-selector" role="tablist" aria-label="Timeline period">
+      <button class="timeline-btn active" data-period="today" role="tab">Today</button>
+      <button class="timeline-btn" data-period="week1" role="tab">Week 1</button>
+      <button class="timeline-btn" data-period="week2" role="tab">Week 2</button>
+      <button class="timeline-btn" data-period="week3" role="tab">Week 3</button>
+      <button class="timeline-btn" data-period="week4" role="tab">Week 4</button>
+      <button class="timeline-btn" data-period="month2" role="tab">Month 2</button>
+      <button class="timeline-btn" data-period="month3" role="tab">Month 3</button>
+      <button class="timeline-btn" data-period="longterm" role="tab">Long Term</button>
+    </div>
+  </div>
+
+  <div class="roadmap-canvas" id="roadmapCanvas">
+    <svg class="connector-svg" id="connectorSvg" aria-hidden="true"></svg>
+    <div class="roadmap-grid" id="roadmapGrid">
+      <!-- Stage 1: LEFT -->
+      <div class="roadmap-stage style-light" data-stage="0" role="button" tabindex="0" aria-expanded="false" aria-label="Profile Scan stage, completed">
+        <div class="duration-pill green"><span class="duration-text">10 Min</span></div>
+        <div class="stage-content">
+          <div class="stage-header-row">
+            <div class="stage-icon-circle green"></div>
+            <div class="stage-number-title"><span class="stage-number">1</span><span class="stage-title">Profile Scan</span></div>
+          </div>
+          <div class="stage-description">We explored your experience, skills, education and outcomes — uncovering what your record truly shows, and what it only hints at.</div>
+          <div class="stage-meta-row">
+            <span class="stage-status-badge completed">Completed</span>
+            <div class="stage-progress-mini">
+              <div class="stage-progress-mini-bar"><div class="stage-progress-mini-fill" style="width:100%"></div></div>
+              <span>100%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Stage 2: RIGHT -->
+      <div class="roadmap-stage style-white" data-stage="1" role="button" tabindex="0" aria-expanded="false" aria-label="Gap Analysis stage, in progress">
+        <div class="duration-pill dark"><span class="duration-text">1 Day</span></div>
+        <div class="stage-content">
+          <div class="stage-header-row">
+            <div class="stage-icon-circle dark">◎</div>
+            <div class="stage-number-title"><span class="stage-number">2</span><span class="stage-title">Gap Analysis</span></div>
+          </div>
+          <div class="stage-description">We compared your profile against your target role and surfaced the gaps that actually matter — skills, evidence, positioning.</div>
+          <div class="stage-meta-row">
+            <span class="stage-status-badge in-progress">In Progress</span>
+            <div class="stage-progress-mini">
+              <div class="stage-progress-mini-bar"><div class="stage-progress-mini-fill" style="width:62%"></div></div>
+              <span>62%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Stage 3: LEFT -->
+      <div class="roadmap-stage style-white" data-stage="2" role="button" tabindex="0" aria-expanded="false" aria-label="Roadmap Build stage, upcoming">
+        <div class="duration-pill dark"><span class="duration-text">1–2 Days</span></div>
+        <div class="stage-content">
+          <div class="stage-header-row">
+            <div class="stage-icon-circle dark"></div>
+            <div class="stage-number-title"><span class="stage-number">3</span><span class="stage-title">Roadmap Build</span></div>
+          </div>
+          <div class="stage-description">We sequenced skills, projects and profile changes into a route you can follow week by week, priority by priority.</div>
+          <div class="stage-meta-row">
+            <span class="stage-status-badge upcoming">Upcoming</span>
+            <div class="stage-progress-mini">
+              <div class="stage-progress-mini-bar"><div class="stage-progress-mini-fill" style="width:0%"></div></div>
+              <span>0%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Stage 4: RIGHT -->
+      <div class="roadmap-stage style-light" data-stage="3" role="button" tabindex="0" aria-expanded="false" aria-label="Execute and Evolve stage, active">
+        <div class="duration-pill green"><span class="duration-text">Always On</span></div>
+        <div class="stage-content">
+          <div class="stage-header-row">
+            <div class="stage-icon-circle green">↑</div>
+            <div class="stage-number-title"><span class="stage-number">4</span><span class="stage-title">Execute & Evolve</span></div>
+          </div>
+          <div class="stage-description">You execute with Qilo coaching you — and every action feeds back into your Career Brain, sharpening the plan as you go.</div>
+          <div class="stage-meta-row">
+            <span class="stage-status-badge active">Active</span>
+            <div class="stage-progress-mini">
+              <div class="stage-progress-mini-bar"><div class="stage-progress-mini-fill" style="width:14%"></div></div>
+              <span>14%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="side-panel-overlay" id="sidePanelOverlay"></div>
+
+<div class="side-panel" id="sidePanel" role="dialog" aria-modal="true" aria-label="Stage details">
+  <div class="side-panel-header">
+    <h2 class="side-panel-title" id="sidePanelTitle">Stage Details</h2>
+    <button class="side-panel-close" id="sidePanelClose" aria-label="Close panel">✕</button>
+  </div>
+  <div class="side-panel-body" id="sidePanelBody"></div>
+</div>
+
+<div class="modal-overlay" id="roleModal">
+  <div class="modal" role="dialog" aria-modal="true" aria-label="Change target role">
+    <h3 class="modal-title">Change Target Role</h3>
+    <p class="modal-text">Changing your target role will recalculate your roadmap, skill gaps, and career readiness.</p>
+    <input type="text" class="modal-input" id="roleInput" placeholder="e.g. Business Analyst, Product Manager..." aria-label="Target role">
+    <div class="modal-actions">
+      <button class="modal-btn" id="roleCancel">Cancel</button>
+      <button class="modal-btn primary" id="roleConfirm">Update Roadmap</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const state = {
+  targetRole: 'Business Analyst',
+  readiness: { overall: 68, skills: 72, experience: 61, evidence: 55, resume: 84, linkedin: 63, interview: 48, portfolio: 41, marketAlignment: 70 },
+  stages: [
+    { id: 0, title: 'Profile Scan', duration: '10 Min', status: 'completed', progress: 100 },
+    { id: 1, title: 'Gap Analysis', duration: '1 Day', status: 'in-progress', progress: 62 },
+    { id: 2, title: 'Roadmap Build', duration: '1–2 Days', status: 'upcoming', progress: 0 },
+    { id: 3, title: 'Execute & Evolve', duration: 'Always On', status: 'active', progress: 14 }
+  ],
+  tasks: [
+    { id: 0, text: 'Complete SQL analytics project', status: 'in-progress', priority: 'high', time: '3h', completed: false, blocked: false, dependency: null },
+    { id: 1, text: 'Rewrite 3 resume achievements with measurable outcomes', status: 'pending', priority: 'high', time: '1h 30m', completed: false, blocked: false, dependency: null },
+    { id: 2, text: 'Apply to 5 suitable positions', status: 'pending', priority: 'medium', time: '2h', completed: false, blocked: true, dependency: 1 },
+    { id: 3, text: 'Update LinkedIn headline and about section', status: 'pending', priority: 'medium', time: '45m', completed: false, blocked: true, dependency: 1 },
+    { id: 4, text: 'Build Power BI dashboard project', status: 'pending', priority: 'high', time: '4h', completed: false, blocked: true, dependency: 0 },
+    { id: 5, text: 'Complete advanced SQL module', status: 'completed', priority: 'high', time: '2h', completed: true, blocked: false, dependency: null },
+    { id: 6, text: 'Research target companies', status: 'pending', priority: 'low', time: '1h', completed: false, blocked: false, dependency: null }
+  ],
+  skills: [
+    { name: 'SQL', current: 60, target: 85, level: 'Intermediate', targetLevel: 'Advanced', priority: 'high', evidence: ['SQL Analytics Project', 'Certificate'], evidenceStrength: 'Strong' },
+    { name: 'Excel', current: 90, target: 85, level: 'Advanced', targetLevel: 'Advanced', priority: 'low', evidence: ['Work Experience', 'Advanced Formulas'], evidenceStrength: 'Strong' },
+    { name: 'Power BI', current: 30, target: 70, level: 'Beginner', targetLevel: 'Intermediate', priority: 'high', evidence: [], evidenceStrength: 'None' },
+    { name: 'Data Analysis', current: 75, target: 80, level: 'Intermediate', targetLevel: 'Advanced', priority: 'medium', evidence: ['Work Projects'], evidenceStrength: 'Moderate' },
+    { name: 'Stakeholder Mgmt', current: 50, target: 75, level: 'Intermediate', targetLevel: 'Advanced', priority: 'medium', evidence: ['Team Coordination'], evidenceStrength: 'Weak' },
+    { name: 'Python', current: 20, target: 50, level: 'Beginner', targetLevel: 'Intermediate', priority: 'low', evidence: [], evidenceStrength: 'None' }
+  ],
+  gaps: [
+    { name: 'SQL Proficiency', category: 'Skill', severity: 'high', current: 'Intermediate', target: 'Advanced', why: 'Appears in 78% of target job descriptions', action: 'Complete advanced SQL + create one analytics project', effort: '10–14 days' },
+    { name: 'Portfolio Evidence', category: 'Evidence', severity: 'high', current: 'Minimal', target: 'Strong', why: 'Target roles require demonstrated project work', action: 'Build 2 analytics portfolio projects', effort: '2–3 weeks' },
+    { name: 'Stakeholder Management', category: 'Skill', severity: 'medium', current: 'Basic', target: 'Advanced', why: 'Required for senior BA roles', action: 'Document cross-functional projects', effort: '1 week' },
+    { name: 'LinkedIn Optimization', category: 'Positioning', severity: 'medium', current: 'Generic', target: 'Targeted', why: 'Recruiters search by keywords', action: 'Rewrite headline and about section', effort: '2 hours' },
+    { name: 'Interview Readiness', category: 'Interview', severity: 'high', current: 'Unprepared', target: 'Confident', why: 'Low conversion from application to interview', action: 'Practice case studies and behavioral questions', effort: '2 weeks' }
+  ],
+  milestones: [
+    { text: 'Profile analyzed', done: true },
+    { text: 'Target role selected', done: true },
+    { text: 'Skill gap identified', done: true },
+    { text: 'Resume optimized', done: false },
+    { text: 'Portfolio project completed', done: false },
+    { text: 'LinkedIn optimized', done: false },
+    { text: 'First 10 applications', done: false },
+    { text: 'First interview', done: false },
+    { text: 'First offer', done: false },
+    { text: 'Target role achieved', done: false }
+  ],
+  activities: [
+    { date: 'Today', text: 'Completed SQL module', type: 'completed' },
+    { date: 'Yesterday', text: 'Updated target role to Business Analyst', type: 'completed' },
+    { date: 'Aug 18', text: 'Resume analyzed — 84% strength', type: 'completed' },
+    { date: 'Aug 17', text: 'Profile scan completed', type: 'completed' }
+  ],
+  profile: {
+    currentRole: 'Operations Coordinator',
+    yearsExperience: '3 years',
+    industry: 'Technology / SaaS',
+    education: 'Bachelor\'s in Business Administration',
+    topSkills: ['Excel', 'Process Improvement', 'Vendor Management', 'Data Analysis'],
+    certifications: ['Google Analytics', 'Excel Advanced'],
+    projects: 2,
+    achievements: 5
+  }
+};
+
+const $ = (sel) => document.querySelector(sel);
+const $$ = (sel) => document.querySelectorAll(sel);
+
+function showToast(msg) {
+  const t = $('#toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+function updateReadiness() {
+  const score = state.readiness.overall;
+  const arc = $('#readinessArc');
+  const circumference = 2 * Math.PI * 16;
+  const offset = circumference - (score / 100) * circumference;
+  arc.style.strokeDashoffset = offset;
+  $('#readinessScoreDisplay').textContent = score;
+  document.querySelector('.readiness-value').textContent = `${score} / 100`;
+}
+
+function updateProgress() {
+  const total = state.tasks.length;
+  const completed = state.tasks.filter(t => t.completed).length;
+  const pct = Math.round((completed / total) * 100);
+  state.stages[3].progress = pct;
+
+  $$('.roadmap-stage').forEach((el, i) => {
+    const fill = el.querySelector('.stage-progress-mini-fill');
+    const text = el.querySelector('.stage-progress-mini span:last-child');
+    if (fill && text) {
+      fill.style.width = state.stages[i].progress + '%';
+      text.textContent = state.stages[i].progress + '%';
+    }
+  });
+
+  drawConnectors();
+}
+
+function toggleTask(taskId) {
+  const task = state.tasks.find(t => t.id === taskId);
+  if (!task) return;
+  if (task.blocked) { showToast('⚠ This task is blocked by a dependency'); return; }
+
+  task.completed = !task.completed;
+  task.status = task.completed ? 'completed' : 'pending';
+
+  if (task.completed) {
+    state.tasks.forEach(t => { if (t.dependency === taskId) t.blocked = false; });
+    showToast('✓ Task completed — dependencies unlocked');
+  } else {
+    state.tasks.forEach(t => { if (t.dependency === taskId) t.blocked = true; });
+  }
+
+  updateProgress();
+  renderSidePanelContent(currentStage);
+}
+
+let currentStage = 0;
+
+function renderSidePanelContent(stageId) {
+  const body = $('#sidePanelBody');
+  const title = $('#sidePanelTitle');
+  const stage = state.stages[stageId];
+  title.textContent = `${stage.id + 1} ${stage.title}`;
+
+  let html = '';
+
+  if (stageId === 0) {
+    html = `
+      <div class="panel-section"><div class="panel-section-title">Overview</div><p class="panel-text">Your profile has been fully analyzed. Here's what ORQILO detected from your experience, skills, and career trajectory.</p></div>
+      <div class="panel-section"><div class="panel-section-title">Profile Snapshot</div><div class="profile-grid">
+        <div class="profile-item"><div class="profile-item-label">Current Role</div><div class="profile-item-value">${state.profile.currentRole}</div></div>
+        <div class="profile-item"><div class="profile-item-label">Experience</div><div class="profile-item-value">${state.profile.yearsExperience}</div></div>
+        <div class="profile-item"><div class="profile-item-label">Industry</div><div class="profile-item-value">${state.profile.industry}</div></div>
+        <div class="profile-item"><div class="profile-item-label">Education</div><div class="profile-item-value">${state.profile.education}</div></div>
+        <div class="profile-item"><div class="profile-item-label">Projects</div><div class="profile-item-value">${state.profile.projects} documented</div></div>
+        <div class="profile-item"><div class="profile-item-label">Achievements</div><div class="profile-item-value">${state.profile.achievements} quantified</div></div>
+      </div></div>
+      <div class="panel-section"><div class="panel-section-title">Top Skills Detected</div><div class="skill-tags">${state.profile.topSkills.map(s => `<span class="skill-tag strong">${s}</span>`).join('')}${state.profile.certifications.map(c => `<span class="skill-tag">${c}</span>`).join('')}</div></div>
+      <div class="panel-section"><div class="panel-section-title">What Your Profile Already Proves</div><div class="skill-tags"><span class="skill-tag strong">Vendor management</span><span class="skill-tag strong">Process improvement</span><span class="skill-tag strong">Cross-functional communication</span><span class="skill-tag strong">Data analysis</span><span class="skill-tag strong">Team coordination</span></div></div>
+      <div class="panel-section"><div class="panel-section-title">What Your Profile Does Not Yet Prove</div><div class="skill-tags"><span class="skill-tag missing">Ownership at target-role level</span><span class="skill-tag missing">Advanced SQL</span><span class="skill-tag missing">Dashboard creation</span><span class="skill-tag weak">Stakeholder management</span><span class="skill-tag missing">Strategy exposure</span></div></div>
+      <div class="panel-section"><div class="panel-section-title">Confidence Indicators</div><div class="gap-list">
+        <div class="gap-item low"><div class="gap-item-header"><span class="gap-name">Excel — Advanced</span><span class="gap-severity low">Strong evidence</span></div><div class="gap-detail">Detected through work experience and certification</div></div>
+        <div class="gap-item medium"><div class="gap-item-header"><span class="gap-name">Data Analysis — Intermediate</span><span class="gap-severity medium">Moderate evidence</span></div><div class="gap-detail">Inferred from project descriptions, needs validation</div></div>
+        <div class="gap-item high"><div class="gap-item-header"><span class="gap-name">SQL — Missing</span><span class="gap-severity high">Not detected</span></div><div class="gap-detail">No evidence found in profile or resume</div></div>
+      </div></div>
+      <div class="panel-section"><div class="panel-section-title">Activity</div><div class="activity-feed">${state.activities.map(a => `<div class="activity-item"><div class="activity-date">${a.date}</div><div class="activity-dot ${a.type}"></div><div class="activity-text">${a.text}</div></div>`).join('')}</div></div>
+      <button class="ask-orqilo-btn" onclick="showToast('ORQILO: Your profile shows strong operational skills. Let\\'s build on that foundation.')">💬 Ask ORQILO about my profile</button>
+    `;
+  } else if (stageId === 1) {
+    html = `
+      <div class="panel-section"><div class="panel-section-title">Overview</div><p class="panel-text">Comparing your current profile against <strong>${state.targetRole}</strong>. We've identified ${state.gaps.length} key gaps across skills, evidence, positioning, and interview readiness.</p></div>
+      <div class="panel-section"><div class="panel-section-title">Career Readiness Breakdown</div><div class="readiness-breakdown">${Object.entries(state.readiness).filter(([k]) => k !== 'overall').map(([key, val]) => `<div class="readiness-item" onclick="showToast('${key}: ${val}/100 — ${val >= 70 ? 'Strong' : val >= 50 ? 'Moderate' : 'Needs work'}')"><div class="readiness-item-label">${key.replace(/([A-Z])/g, ' $1').trim()}</div><div class="readiness-item-score">${val}</div><div class="readiness-item-bar"><div class="readiness-item-bar-fill" style="width:${val}%"></div></div></div>`).join('')}</div></div>
+      <div class="panel-section"><div class="panel-section-title">Identified Gaps</div><div class="gap-list">${state.gaps.map(g => `<div class="gap-item ${g.severity}"><div class="gap-item-header"><span class="gap-name">${g.name}</span><span class="gap-severity ${g.severity}">${g.severity}</span></div><div class="gap-detail"><strong>Why:</strong> ${g.why}<br><strong>Action:</strong> ${g.action}<br><strong>Effort:</strong> ${g.effort}</div></div>`).join('')}</div></div>
+      <div class="panel-section"><div class="panel-section-title">Skill Matrix</div><div class="skill-matrix">${state.skills.map(s => `<div class="skill-matrix-row" onclick="showToast('${s.name}: ${s.level} → ${s.targetLevel} | Evidence: ${s.evidenceStrength}')"><div class="skill-matrix-name">${s.name}</div><div class="skill-matrix-bar"><div class="skill-matrix-bar-fill ${s.current >= s.target ? 'achieved' : s.current > 40 ? 'progress' : 'beginner'}" style="width:${s.current}%"></div></div><div class="skill-matrix-level">${s.level}</div><div class="skill-matrix-priority ${s.priority}">${s.priority}</div></div>`).join('')}</div></div>
+      <div class="panel-section"><div class="panel-section-title">AI Explanation</div><div class="ai-explanation"><div class="ai-explanation-header">Why these gaps matter</div><div class="ai-explanation-text">Your target Business Analyst role frequently requires SQL and data visualization skills. Your current profile shows strong Excel proficiency but no demonstrated SQL projects. Closing the SQL gap has the highest impact on your readiness score because it appears in 78% of target job descriptions.</div></div></div>
+      <button class="ask-orqilo-btn" onclick="showToast('ORQILO: Your biggest gap is evidence, not knowledge. Build one strong project instead of taking another course.')">💬 Ask ORQILO about my gaps</button>
+    `;
+  } else if (stageId === 2) {
+    html = `
+      <div class="panel-section"><div class="panel-section-title">Overview</div><p class="panel-text">Your personalized roadmap is being sequenced. Each action is prioritized by impact × effort to maximize your career progression efficiently.</p></div>
+      <div class="panel-section"><div class="panel-section-title">Milestones</div><div class="milestone-list">${state.milestones.map(m => `<div class="milestone-item"><div class="milestone-icon ${m.done ? 'done' : 'pending'}">${m.done ? '✓' : '○'}</div><span>${m.text}</span></div>`).join('')}</div></div>
+      <div class="panel-section"><div class="panel-section-title">Tasks (${state.tasks.filter(t=>t.completed).length}/${state.tasks.length} complete)</div><div class="task-list">${state.tasks.map(t => `<div class="task-item ${t.completed ? 'completed' : ''} ${t.blocked ? 'blocked' : ''}" onclick="toggleTask(${t.id})"><div class="task-checkbox ${t.completed ? 'checked' : ''}"></div><div class="task-text">${t.text}</div><div class="task-meta"><span class="task-priority ${t.priority}">${t.priority}</span><span class="task-time">${t.time}</span></div></div>`).join('')}</div>${state.tasks.some(t => t.blocked) ? '<p style="font-size:11px;color:var(--text-muted);margin-top:10px;">⚠ Some tasks are blocked by dependencies. Complete prerequisite tasks to unlock them.</p>' : ''}</div>
+      <div class="panel-section"><div class="panel-section-title">Dependencies</div><div class="ai-explanation"><div class="ai-explanation-header">Action flow</div><div class="ai-explanation-text">Resume rewrite → LinkedIn optimization → Portfolio project → Applications → Interview preparation → Offer evaluation. Each step builds on the previous one.</div></div></div>
+      <button class="ask-orqilo-btn" onclick="showToast('ORQILO: Focus on the SQL project first — it unlocks the most downstream actions.')">💬 Ask ORQILO about my roadmap</button>
+    `;
+  } else if (stageId === 3) {
+    html = `
+      <div class="panel-section"><div class="panel-section-title">Overview</div><p class="panel-text">You're in execution mode. Every action you take feeds back into your Career Brain. The roadmap evolves as you progress.</p></div>
+      <div class="panel-section"><div class="panel-section-title">Application Learning</div><div class="empty-state"><div class="empty-state-icon">📊</div><div class="empty-state-title">Not enough data yet</div><div class="empty-state-text">Connect your application activity to unlock application learning insights.</div><button class="empty-state-btn" onclick="showToast('Application tracking coming soon')">Connect Applications</button></div></div>
+      <div class="panel-section"><div class="panel-section-title">Evidence Collected</div><div class="evidence-list"><div class="evidence-item"><span class="evidence-check">✓</span> SQL Analytics Project</div><div class="evidence-item"><span class="evidence-check">✓</span> Google Analytics Certificate</div><div class="evidence-item"><span class="evidence-check">✓</span> Excel Advanced Certificate</div><div class="evidence-item"><span class="evidence-check">✓</span> Work Experience (3 years)</div></div><div class="evidence-strength">Evidence strength: Moderate — add portfolio projects to strengthen</div></div>
+      <div class="panel-section"><div class="panel-section-title">Career Feedback Loop</div><div class="ai-explanation"><div class="ai-explanation-header">🧠 How your roadmap learns</div><div class="ai-explanation-text">Every completed task updates your skill evidence. Every application response refines your strategy. Every interview improves your readiness score. The system adapts to your real progress.</div></div></div>
+      <div class="panel-section"><div class="panel-section-title">Explore Alternative Paths</div><div class="gap-list">
+        <div class="gap-item low"><div class="gap-item-header"><span class="gap-name">Operations Analyst</span><span class="gap-severity low">81% alignment</span></div><div class="gap-detail">Leverages your existing operational experience with minimal transition effort</div></div>
+        <div class="gap-item low"><div class="gap-item-header"><span class="gap-name">Customer Success Operations</span><span class="gap-severity low">84% alignment</span></div><div class="gap-detail">Strong match for your communication and process skills</div></div>
+        <div class="gap-item medium"><div class="gap-item-header"><span class="gap-name">Product Operations</span><span class="gap-severity medium">76% alignment</span></div><div class="gap-detail">Requires additional product knowledge but builds on your foundation</div></div>
+      </div></div>
+      <button class="ask-orqilo-btn" onclick="showToast('ORQILO: You\\'re making good progress. Keep focusing on evidence-building this week.')">💬 Ask ORQILO about my progress</button>
+    `;
+  }
+
+  body.innerHTML = html;
+}
+
+function openSidePanel(stageId) {
+  currentStage = stageId;
+  renderSidePanelContent(stageId);
+  $('#sidePanel').classList.add('open');
+  $('#sidePanelOverlay').classList.add('open');
+  document.body.style.overflow = 'hidden';
+  $$('.roadmap-stage').forEach((el, i) => {
+    el.classList.toggle('active', i === stageId);
+    el.setAttribute('aria-expanded', i === stageId ? 'true' : 'false');
+  });
+}
+
+function closeSidePanel() {
+  $('#sidePanel').classList.remove('open');
+  $('#sidePanelOverlay').classList.remove('open');
+  document.body.style.overflow = '';
+  $$('.roadmap-stage').forEach(el => { el.classList.remove('active'); el.setAttribute('aria-expanded', 'false'); });
+}
+
+// ==================== CONNECTOR LINES ====================
+function drawConnectors() {
+  const svg = $('#connectorSvg');
+  const canvas = $('#roadmapCanvas');
+  const stages = $$('.roadmap-stage');
+  const canvasRect = canvas.getBoundingClientRect();
+
+  svg.querySelectorAll('path').forEach(p => p.remove());
+  if (stages.length < 2) return;
+
+  svg.setAttribute('width', canvasRect.width);
+  svg.setAttribute('height', canvasRect.height);
+  svg.style.width = canvasRect.width + 'px';
+  svg.style.height = canvasRect.height + 'px';
+
+  const mobile = window.innerWidth <= 900;
+
+  if (mobile) {
+    // Vertical connectors between stacked cards
+    for (let i = 0; i < stages.length - 1; i++) {
+      const a = stages[i].getBoundingClientRect();
+      const b = stages[i + 1].getBoundingClientRect();
+      const x = a.left + a.width / 2 - canvasRect.left;
+      const y1 = a.bottom - canvasRect.top + 2;
+      const y2 = b.top - canvasRect.top - 2;
+      const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      path.setAttribute('d', `M ${x} ${y1} L ${x} ${y2}`);
+      path.setAttribute('class', 'connector-line');
+      svg.appendChild(path);
+    }
+    return;
+  }
+
+  // Desktop zig-zag connectors
+  const points = [];
+  stages.forEach((stage) => {
+    const rect = stage.getBoundingClientRect();
+    const idx = parseInt(stage.dataset.stage);
+    const isLeft = idx % 2 === 0; // 0,2 left · 1,3 right
+    const x = isLeft
+      ? rect.right - canvasRect.left
+      : rect.left - canvasRect.left;
+    const y = rect.top + rect.height / 2 - canvasRect.top;
+    points.push({ x, y, isLeft });
+  });
+
+  for (let i = 0; i < points.length - 1; i++) {
+    const from = points[i];
+    const to = points[i + 1];
+    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    let d = '';
+
+    if (from.isLeft && !to.isLeft) {
+      // left card → right card
+      const dx = Math.max(60, (to.x - from.x) * 0.4);
+      d = `M ${from.x} ${from.y} C ${from.x + dx} ${from.y}, ${to.x - dx} ${to.y}, ${to.x} ${to.y}`;
+    } else {
+      // right card → left card
+      const dx = Math.max(60, (from.x - to.x) * 0.4);
+      d = `M ${from.x} ${from.y} C ${from.x - dx} ${from.y}, ${to.x + dx} ${to.y}, ${to.x} ${to.y}`;
+    }
+
+    path.setAttribute('d', d);
+    path.setAttribute('class', 'connector-line');
+    svg.appendChild(path);
+  }
+}
+
+// ==================== EVENT LISTENERS ====================
+$$('.roadmap-stage').forEach(el => {
+  el.addEventListener('click', () => openSidePanel(parseInt(el.dataset.stage)));
+  el.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openSidePanel(parseInt(el.dataset.stage)); } });
+});
+
+$('#sidePanelClose').addEventListener('click', closeSidePanel);
+$('#sidePanelOverlay').addEventListener('click', closeSidePanel);
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { closeSidePanel(); $('#roleModal').classList.remove('open'); } });
+
+$$('.timeline-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    $$('.timeline-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    showToast(`Viewing: ${btn.textContent}`);
+  });
+});
+
+$('#targetRoleSelector').addEventListener('click', () => { $('#roleInput').value = state.targetRole; $('#roleModal').classList.add('open'); setTimeout(() => $('#roleInput').focus(), 100); });
+$('#targetRoleSelector').addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('#roleInput').value = state.targetRole; $('#roleModal').classList.add('open'); } });
+$('#roleCancel').addEventListener('click', () => $('#roleModal').classList.remove('open'));
+$('#roleConfirm').addEventListener('click', () => {
+  const newRole = $('#roleInput').value.trim();
+  if (newRole && newRole !== state.targetRole) {
+    state.targetRole = newRole;
+    $('#targetRoleValue').textContent = newRole;
+    $('#roleModal').classList.remove('open');
+    showToast(`Roadmap recalculated for: ${newRole}`);
+    state.readiness.overall = Math.max(40, state.readiness.overall - Math.floor(Math.random() * 15));
+    updateReadiness();
+  } else { $('#roleModal').classList.remove('open'); }
+});
+$('#roleModal').addEventListener('click', (e) => { if (e.target === $('#roleModal')) $('#roleModal').classList.remove('open'); });
+
+$('#readinessWidget').addEventListener('click', () => openSidePanel(1));
+$('#readinessWidget').addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openSidePanel(1); } });
+$('#nextAction').addEventListener('click', () => openSidePanel(2));
+$('#nextActionBtn').addEventListener('click', (e) => { e.stopPropagation(); showToast('Opening SQL project task...'); });
+$$('.weekly-priority').forEach(el => { el.addEventListener('click', () => openSidePanel(2)); });
+
+// Init
+updateReadiness();
+updateProgress();
+
+window.addEventListener('load', () => { setTimeout(drawConnectors, 150); });
+window.addEventListener('resize', () => { setTimeout(drawConnectors, 50); });
+</script>
+</body>
+</html>
